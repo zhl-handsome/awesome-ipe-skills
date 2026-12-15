@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT" />
 </p>
 
-<p align="center">IPE 场景下可复用的 Agent Skills 集合：内网系统操作、月报写作、仿真后处理、报告导出。</p>
+<p align="center">IPE 场景下可复用的 Agent Skills 集合：内网系统操作、月报写作、PPT 配音、仿真后处理、报告导出。</p>
 
 ---
 
@@ -34,6 +34,10 @@ Agent Skills 是可复用的指令包：一个文件夹，里面一份 `SKILL.md
 ### 办公与内网系统
 
 - [ipe-monthly-summary](ipe-monthly-summary/SKILL.md) — 内网月度总结系统（ginn）的月报写作与发布：源稿校验 → 去 AI 腔 → 转 GBK HTML → 登录提交 → 回读核验。账号走 `GINN_USER` / `GINN_PASSWORD`，`--dry-run` 可只看不提交。
+
+### 演示与交付
+
+- [ppt-narration-tts](ppt-narration-tts/SKILL.md) — 给已有 PPT 配中文旁白，交付"自动播放 + 自动翻页"的 `.ppsx`：备注清洗成口播稿 → edge-tts 逐页合成（默认云扬男声 +5%）→ 嵌入音频与计时 → 真实放映验证。需要 Windows + 本机 PowerPoint（COM）。
 
 ### 科研与仿真（规划中）
 
@@ -96,10 +100,15 @@ GINN_PASSWORD=你的密码
 
 ```
 awesome-ipe-skills/
-├── ipe-monthly-summary/      # 一个技能
+├── ipe-monthly-summary/      # 内网月报
 │   ├── SKILL.md
-│   ├── references/           # 协议细节、格式约定、示例、配图
-│   └── scripts/              # validate / build / publish
+│   ├── references/
+│   └── scripts/
+├── ppt-narration-tts/        # PPT 配音
+│   ├── SKILL.md
+│   ├── references/
+│   ├── scripts/
+│   └── agents/
 ├── template-skill/           # 新技能脚手架
 ├── tools/validate_skills.py  # 校验器（本地与 CI 共用）
 ├── .claude-plugin/marketplace.json   # 插件市场清单

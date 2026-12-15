@@ -1,0 +1,4 @@
+interface:
+  display_name: "PPT 旁白（edge-tts）"
+  short_description: "给 PPT 配中文旁白，交付自动播放/自动翻页的 ppsx"
+  default_prompt: "用 $ppt-narration-tts 给这份 PPT 加中文旁白（默认云扬男声、+5%），输出 口播稿.md、试听 mp3 和自动播放的 .ppsx。"

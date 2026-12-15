@@ -14,7 +14,8 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./ipe-monthly-summary"
+        "./ipe-monthly-summary",
+        "./ppt-narration-tts"
       ]
     }
   ]
