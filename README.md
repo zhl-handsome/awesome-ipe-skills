@@ -39,9 +39,11 @@ Agent Skills 是可复用的指令包：一个文件夹，里面一份 `SKILL.md
 
 - [ppt-narration-tts](ppt-narration-tts/SKILL.md) — 给已有 PPT 配中文旁白，交付"自动播放 + 自动翻页"的 `.ppsx`：备注清洗成口播稿 → edge-tts 逐页合成（默认云扬男声 +5%）→ 嵌入音频与计时 → 真实放映验证。需要 Windows + 本机 PowerPoint（COM）。
 
-### 科研与仿真（规划中）
+### 科研与仿真
 
-- 仿真结果报告、算例参数检查、批量后处理 —— 欢迎 PR。
+- [demms-report](demms-report/SKILL.md) — DEMMS（含 CFD-DEM 耦合）算例结果分析报告：报告骨架、指标口径、图表编号、格式路由与脚本落位；同一份内容可出 Word / PPT / HTML / PDF / Markdown，并附离线 HTML 算例库与运动验证模板。
+
+更多仿真方向（参数检查、批量后处理）欢迎 PR。
 
 ## 快速开始
 
@@ -109,6 +111,10 @@ awesome-ipe-skills/
 │   ├── references/
 │   ├── scripts/
 │   └── agents/
+├── demms-report/             # DEMMS 结果报告
+│   ├── SKILL.md
+│   ├── references/           # 报告大纲、图表清单、视觉选择、HTML 算例库
+│   └── scripts/              # build_report / build_gallery / pack_skill
 ├── template-skill/           # 新技能脚手架
 ├── tools/validate_skills.py  # 校验器（本地与 CI 共用）
 ├── .claude-plugin/marketplace.json   # 插件市场清单

@@ -15,7 +15,8 @@
       "strict": false,
       "skills": [
         "./ipe-monthly-summary",
-        "./ppt-narration-tts"
+        "./ppt-narration-tts",
+        "./demms-report"
       ]
     }
   ]
