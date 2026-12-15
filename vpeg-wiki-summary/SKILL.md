@@ -1,6 +1,6 @@
 ---
 name: vpeg-wiki-summary
-description: 内网 VPEg WiKi（http://172.16.1.34）的月报读写：查板块与文档、读某人的总结和附件正文、写评价或回复导师同学、把 Markdown 月报新建/更新到当月板块、上传 pptx/ppsx 附件和正文插图；支持多账号，默认操作配置里的默认账号，需要时用 --as 切到别人（读、写、改、查都能）。给月报做带旁白的自播放 ppsx 时按 references/narrated-ppt.md 走。触发词：VPEg、viwiki、172.16.1.34、月报、月度总结、组会总结、回复评价、把总结发到 wiki、wiki 上我的12月总结、用某某的账号、带录音的月报。只要提到在这套内网 wiki 上读、写、回复月报，或要切换账号操作，就用这个技能，哪怕没说「wiki」两个字。若用户说的是 192.168.1.3/ginn/ 那套 PHP 月报系统，那走 ipe-monthly-summary，不是这里。
+description: 内网 VPEg WiKi（http://172.16.1.34）的月报读写：查板块与文档、读某人的总结和附件正文、写评价或回复导师同学、把 Markdown 月报新建/更新到当月板块、上传 pptx/ppsx 附件和正文插图；支持多账号，默认操作配置里的默认账号，需要时用 --as 切到别人（读、写、改、查都能）。正文还能嵌交互内容：ECharts 图表、GIF 动图、GLB 3D 模型、LaTeX 公式、GenUI 组件、调内网 agent——做法和边界见 references/rich-content.md（属利用站点不过滤 HTML 的缺陷，只限自己的文档）。给月报做带旁白的自播放 ppsx 时按 references/narrated-ppt.md 走。触发词：VPEg、viwiki、172.16.1.34、月报、月度总结、组会总结、回复评价、把总结发到 wiki、wiki 上我的12月总结、用某某的账号、带录音的月报、wiki 里放交互图/3D/公式/GenUI。只要提到在这套内网 wiki 上读、写、回复月报，或要切换账号操作，就用这个技能，哪怕没说「wiki」两个字。若用户说的是 192.168.1.3/ginn/ 那套 PHP 月报系统，那走 ipe-monthly-summary，不是这里。
 ---
 
 # VPEg WiKi 月报
@@ -22,6 +22,7 @@ description: 内网 VPEg WiKi（http://172.16.1.34）的月报读写：查板块
 | 查：有哪些月份、谁能投稿、我的文档在哪 | `check`、`boards`、`ls <section>`、`find <关键词>` |
 | 读：正文、附件转出的 Markdown、评价 | `show <slug>`、`md <附件id>` |
 | 写：发评价 / 回复 / 新建 / 传附件 / 插图 | `comment`、`new`、`upload`、`upload-image` |
+| 写：传 js/glb 这类正文资产（按 PNG 存） | `rich-upload`（见 references/rich-content.md） |
 | 改：改正文、删自己的评价、删附件 | `update`、`delete-comment`、`delete-attachment` |
 
 ## 登录
@@ -90,6 +91,30 @@ python scripts/vpeg.py --as lisi show X   # 以 lisi 的身份读
 
 完整源稿约定和去 AI 腔清单见 [references/format.md](references/format.md)。
 
+## 正文里的富内容（交互图 / 3D / 公式 / GenUI / 接 agent）
+
+站点的 Markdown 渲染**不过滤原始 HTML**，页面也没有 CSP，所以正文里可以直接写 `<script>`；`/vditor/upload` 又只按 Content-Type 判类型、不校验内容。两条合起来，ECharts、three.js、GLB 模型、MathJax 都能当「图片」传上去，页面运行时取回来执行。完整配方、模板代码和验证脚本见 [references/rich-content.md](references/rich-content.md)。
+
+| 想放什么 | 怎么放 | 代价 |
+|---|---|---|
+| 动图 | `upload-image` 传 GIF，页面里直接动 | 体积 |
+| ECharts 交互图 | 库 `rich-upload`，正文 `fetch` + 间接 `eval` | 约 1 MB 脚本 |
+| 3D（GLB） | 模型 `rich-upload`，three.js r147 经典脚本 | 首屏 7 MB 级 |
+| LaTeX | MathJax `tex-svg`（SVG 输出，不依赖字体） | 约 2 MB |
+| GenUI | 正文放 JSON spec + 渲染器映射组件 | 组件库要自己写 |
+| 内网 agent | `fetch` 跨域接口，结构化结果映射组件 | 服务必须常驻 |
+
+铁律：
+
+1. **只在自己的文档/空间里用**。这是站点的 XSS 缺陷，不是功能；别往别人的页面塞脚本。
+2. 资产一律走 `python scripts/vpeg.py rich-upload <文件> --verify`，传完回读核对字节数。
+3. 浏览器端用**经典脚本 + 间接 eval**（`(0, eval)(text)`）；ES module 会因 `image/png` 的 MIME 被浏览器拒绝。
+4. 改这类正文用 `update` 整篇覆盖，别在 Vditor 里手改——大段 HTML 会让编辑器卡死。
+5. 正式月报只放 GIF/静图 + 链接；整页交互留给「我的空间」或技术&技巧板块。
+6. 上传的资产是永久孤儿文件，删文档不会删 `/uploads/` 下的内容。
+
+验证不能只看 HTTP 200：用无头浏览器带登录 cookie 打开 `/wiki/<slug>`，断言 `window.__*Ready`、元素数量，点一次交互，确认控制台无报错（脚本样例见 references/rich-content.md）。
+
 ## 带旁白的 ppsx
 
 月报常要「双击就能自己讲完」的稿子。生成规则走 `ppt-narration-tts` 技能（备注→口播稿→edge-tts 合成→嵌音频+计时→真实放映验证），本技能只管最后上传和放映核验。接到 wiki 上的四条规矩、默认音色参数、三个必踩的坑见 [references/narrated-ppt.md](references/narrated-ppt.md)。
@@ -126,6 +151,13 @@ python scripts/vpeg.py comment <slug> -m "回复内容" --parent 718
 - 会话大约一天过期；所有读命令遇到 401 都是在提示重新 login
 - 会话按账号缓存在系统临时目录（`vpeg-sessions/<账号>.lwp`）；换号不会串，但同一台机器的其他进程能读到 cookie，公用机器上用完可以删掉
 - 附件和插图是两条路：`upload` 传成果文件，`upload-image` 传正文插图；拿图片当附件会 500，拿 pptx 当插图没意义
+- 评价/回复是纯文本，换行不保留：多段内容发上去会显示成一整段，分段靠句号；长文用 `--message-file` 传，别塞命令行
+- 一级评价块里嵌着作者的回复块，删除表单属于回复；解析 id 时一级要优先认回复表单的 `parent_id`，否则会拿到别人回复的 id
+- 上传口按 Content-Type + 文件名扩展名放行、不校验内容：js/glb 以 `image/png`、`.png` 文件名能存（`rich-upload` 自动补后缀）；扩展名不在 png/jpg/gif/webp/bmp 里会回「不支持图片文件」；附件反而按 MIME 白名单，`.html`/`.glb` 会 500
+- 原始 HTML 不过滤会让 `<script>` 执行（站点没有 CSP），这是缺陷不是能力；只在自有文档用，别碰别人的页面
+- MathJax 必须 `await MathJax.startup.promise` 之后再 `typesetPromise`，否则报 `typesetPromise is not a function`
+- 长正文（几万字符 + 大段 HTML）在 Vditor 里打开很卡；改内容走 `update` 接口，别让用户手改
+- 无头浏览器截图前先停 `requestAnimationFrame`（`page.evaluate("window.requestAnimationFrame = function(){ return 0; }")`），否则 `screenshot` 会等动画超时
 - Windows 控制台默认 GBK，中文会乱码：先 `chcp 65001`，并设 `PYTHONIOENCODING=utf-8`
 - 用系统 `python` 起不来时（Store 别名会 exit 9009），用 DSH 自带解释器跑脚本
 
@@ -136,3 +168,4 @@ python scripts/vpeg.py comment <slug> -m "回复内容" --parent 718
 - 写之前 `--dry-run`，写完回读；不要在没回读的情况下跟用户说「已经提交成功」
 - 用户名下的公开发言（评价、回复）默认要用户确认内容再发；他明确说「直接发」再发
 - 多账号默认只用默认账号做事；换号是"替那个人操作"，不是"绕过权限"。没有他本人授权就别用他的号写
+- 富内容（脚本/3D/公式/GenUI）只放进本人文档；替别人发带脚本的内容，内容必须他本人看过并同意

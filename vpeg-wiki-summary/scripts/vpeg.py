@@ -17,6 +17,7 @@
     新建（板块）  python vpeg.py new --section 13 --title "..." --body-file body.md
     更新          python vpeg.py update <slug> --body-file body.md
     传附件        python vpeg.py upload <slug> 张浩磊-12月总结.ppsx
+    传富内容资产  python vpeg.py rich-upload echarts.min.js --verify
 
 账号从 .vpeg.env 读（VPEG_USER / VPEG_PASSWORD / VPEG_WIKI / VPEG_SSO），
 不要写进命令行，也不要贴进对话。
@@ -145,16 +146,22 @@ def cmd_md(client: Vpeg, args) -> int:
 def cmd_comment(client: Vpeg, args) -> int:
     client.login()
     slug = resolve_slug(client, args.doc)
+    message = args.message
+    if args.message_file:
+        with open(args.message_file, encoding="utf-8") as fh:
+            message = fh.read().strip()
+    if not message:
+        raise VpegError("没有内容：-m 或 --message-file 给一个")
     target = f"{slug} 的回复 #{args.parent}" if args.parent else f"{slug} 的评价区"
     if args.dry_run:
         print(f"[dry-run] 将 POST /wiki/{slug}/comments")
         print(f"  parent_id={args.parent or '（无，作为新评价）'}")
-        print(f"  content={args.message}")
+        print(f"  content={message}")
         return 0
-    client.comment(slug, args.message, args.parent)
+    client.comment(slug, message, args.parent)
     print(f"已提交到{target}")
     for comment in client.doc(slug)["comments"]:
-        if comment["author"] and args.message[:12] in comment["text"]:
+        if comment["author"] and message[:12] in comment["text"]:
             print(f"回读确认：{comment['author']} · {comment['time']} {comment['text'][:60]}")
             break
     return 0
@@ -220,6 +227,38 @@ def cmd_upload_image(client: Vpeg, args) -> int:
     return 0
 
 
+def cmd_rich_upload(client: Vpeg, args) -> int:
+    """把 js / glb / 字体这类资产按 image/png 存到正文资产区。
+
+    服务端只按 Content-Type 判类型、不校验内容；正文里用 fetch 取回后用
+    间接 eval 执行（经典脚本）或做成 Blob URL。边界见 references/rich-content.md。
+    """
+    client.login()
+    if not os.path.exists(args.file):
+        raise VpegError(f"文件不存在：{args.file}")
+    size = os.path.getsize(args.file)
+    name = args.name
+    if name is None and args.mime.startswith("image/"):
+        base = os.path.basename(args.file)
+        if os.path.splitext(base)[1].lower() not in {
+                ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}:
+            name = base + ".png"  # 服务端按扩展名判图片，内容不校验
+    if args.dry_run:
+        print(f"[dry-run] 将把 {args.file}（{size} 字节）以 {name or os.path.basename(args.file)}"
+              f"、{args.mime} 传到 /vditor/upload")
+        return 0
+    url = client.upload_image_as(args.file, args.mime, name)
+    print(url)
+    print(f"正文里取回：fetch('{url}')", file=sys.stderr)
+    if args.verify:
+        with client.opener.open(client.wiki + url, timeout=client.timeout) as resp:
+            got = len(resp.read())
+        if got != size:
+            raise VpegError(f"回读字节数不符：本地 {size}，站点 {got}")
+        print(f"回读校验通过：{got} 字节", file=sys.stderr)
+    return 0
+
+
 def cmd_delete_comment(client: Vpeg, args) -> int:
     client.login()
     slug = resolve_slug(client, args.doc)
@@ -272,7 +311,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("comment", help="发评价或回复评价")
     p.add_argument("doc")
-    p.add_argument("-m", "--message", required=True)
+    p.add_argument("-m", "--message")
+    p.add_argument("--message-file", help="从文件读内容（长文推荐，避开命令行编码问题）")
     p.add_argument("--parent", help="被回复的评价 id（show 不直接给，见 references）")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(func=cmd_comment)
@@ -303,6 +343,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(func=cmd_upload_image)
+
+    p = sub.add_parser("rich-upload",
+                       help="把任意文件按 image/png 传进正文资产区（js/glb/字体等）")
+    p.add_argument("file")
+    p.add_argument("--mime", default="image/png",
+                   help="请求时声明的 Content-Type，默认 image/png")
+    p.add_argument("--name", help="存下来的文件名（默认用原文件名，建议以 .png 结尾）")
+    p.add_argument("--verify", action="store_true",
+                   help="传完回读一次，核对字节数")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(func=cmd_rich_upload)
 
     p = sub.add_parser("delete-comment", help="删自己发的评价/回复")
     p.add_argument("doc")

@@ -1,4 +1,4 @@
-<h1 align="center">Awesome IPE Skills</h1>
+﻿<h1 align="center">Awesome IPE Skills</h1>
 
 <p align="center">
   <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>
@@ -34,7 +34,7 @@ Agent Skills 是可复用的指令包：一个文件夹，里面一份 `SKILL.md
 ### 办公与内网系统
 
 - [ipe-monthly-summary](ipe-monthly-summary/SKILL.md) — 内网月度总结系统（ginn）的月报写作与发布：源稿校验 → 去 AI 腔 → 转 GBK HTML → 登录提交 → 回读核验。账号走 `GINN_USER` / `GINN_PASSWORD`，`--dry-run` 可只看不提交。
-- [vpeg-wiki-summary](vpeg-wiki-summary/SKILL.md) — 内网 VPEg WiKi 月报读写：查板块与文档、读总结与附件正文、写评价或回复、把 Markdown 月报新建/更新到当月板块、上传 pptx/ppsx 与正文插图；支持多账号（`.vpeg.env` 里配 `[账号]` 块，`--as` 切换）。
+- [vpeg-wiki-summary](vpeg-wiki-summary/SKILL.md) — 内网 VPEg WiKi 月报读写：查板块与文档、读总结与附件正文、写评价或回复、把 Markdown 月报新建/更新到当月板块、上传 pptx/ppsx 与正文插图；支持多账号（`.vpeg.env` 里配 `[账号]` 块，`--as` 切换）。正文还能嵌交互图表、GLB 3D、LaTeX 公式、GenUI 组件，或调内网 agent（见 `references/rich-content.md`）。
 
 ### 演示与交付
 
@@ -163,3 +163,4 @@ python tools/validate_skills.py
 ## 许可
 
 [MIT](LICENSE)
+

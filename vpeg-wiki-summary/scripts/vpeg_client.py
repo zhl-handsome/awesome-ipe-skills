@@ -351,7 +351,7 @@ class Vpeg:
         out = []
         for segment in text.split(top)[1:]:
             parent_id = Vpeg._comment_id(segment, prefer_reply_form=True)
-            out.append(Vpeg._parse_comment(segment))
+            out.append(Vpeg._parse_comment(segment, prefer_reply_form=True))
             for reply in segment.split(nested)[1:]:
                 item = Vpeg._parse_comment(reply)
                 item["parent"] = parent_id
@@ -371,7 +371,7 @@ class Vpeg:
         return ""
 
     @staticmethod
-    def _parse_comment(block: str) -> dict:
+    def _parse_comment(block: str, prefer_reply_form: bool = False) -> dict:
         author = re.search(r"<strong>([\s\S]*?)</strong>", block)
         body = re.search(r'<p class="mb-1 me-3">([\s\S]*?)</p>', block)
         when = re.search(r'<small class="text-muted me-2">([\s\S]*?)</small>', block)
@@ -383,7 +383,8 @@ class Vpeg:
                            text_html, count=1)
         return {
             # id 既是删除用的，也是回复时 parent_id 要填的
-            "id": Vpeg._comment_id(block),
+            # 一级评价块里嵌着回复，删除表单属于回复，所以一级要优先认回复表单
+            "id": Vpeg._comment_id(block, prefer_reply_form),
             "author": name,
             "text": _clean(text_html),
             "time": _clean(when.group(1)) if when else "",
@@ -542,30 +543,44 @@ class Vpeg:
             last = status
         raise VpegError(f"附件上传失败：HTTP {last}")
 
-    def upload_image(self, path: str) -> str:
-        """给正文插图：走 Vditor 的上传口，字段名是 file[]，返回站点绝对路径。"""
+    def upload_image_as(self, path: str, ctype: str = "image/png",
+                        name: str | None = None) -> str:
+        """把任意文件按指定 MIME 传到 /vditor/upload，返回站点绝对路径。
+
+        服务端只按 Content-Type 判类型、不校验内容，所以 js / glb / 字体
+        这类「不是图片」的资产也能以 image/png 存下来，正文里用 fetch 取回。
+        注意文件名扩展名也要在 png/jpg/gif/webp/bmp 里，否则回
+        「不支持图片文件」。
+        用法与边界见 references/rich-content.md。
+        """
         boundary = "----vpeg" + uuid.uuid4().hex
         with open(path, "rb") as fh:
             data = fh.read()
-        ctype = mimetypes.guess_type(path)[0] or "image/png"
+        filename = name or os.path.basename(path)
         head = (
             f'--{boundary}\r\nContent-Disposition: form-data; name="file[]"; '
-            f'filename="{os.path.basename(path)}"\r\nContent-Type: {ctype}\r\n\r\n'
+            f'filename="{filename}"\r\nContent-Type: {ctype}\r\n\r\n'
         ).encode("utf-8")
         payload = head + data + f"\r\n--{boundary}--\r\n".encode("ascii")
         status, raw, _ = self._open(
             self.wiki + "/vditor/upload", payload,
             {"Content-Type": "multipart/form-data; boundary=" + boundary})
         if status >= 400:
-            raise VpegError(f"图片上传失败：HTTP {status}")
+            raise VpegError(f"上传失败：HTTP {status}")
         try:
             result = json.loads(raw.decode("utf-8"))
         except json.JSONDecodeError as exc:
-            raise VpegError(f"图片上传返回的不是 JSON：{raw[:200]!r}") from exc
+            raise VpegError(f"上传返回的不是 JSON：{raw[:200]!r}") from exc
         succ = (result.get("data") or {}).get("succMap") or {}
         if not succ:
-            raise VpegError(f"图片上传被拒：{result}")
+            message = result.get("msg") or result
+            raise VpegError(f"上传被拒：{message}")
         return next(iter(succ.values()))
+
+    def upload_image(self, path: str) -> str:
+        """给正文插图：走 Vditor 的上传口，字段名是 file[]，返回站点绝对路径。"""
+        ctype = mimetypes.guess_type(path)[0] or "image/png"
+        return self.upload_image_as(path, ctype)
 
     def delete_attachment(self, attachment_id: str) -> None:
         status, _, _ = self._open(
