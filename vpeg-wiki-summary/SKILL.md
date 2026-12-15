@@ -1,6 +1,6 @@
 ---
 name: vpeg-wiki-summary
-description: 内网 VPEg WiKi（http://172.16.1.34）的月报读写：查板块与文档、读某人的总结和附件正文、写评价或回复导师同学、把 Markdown 月报新建/更新到当月板块、上传 pptx/ppsx 附件和正文插图；支持多账号，默认操作配置里的默认账号，需要时用 --as 切到别人（读、写、改、查都能）。正文还能嵌交互内容：ECharts 图表、GIF 动图、GLB 3D 模型、LaTeX 公式、GenUI 组件、调内网 agent——做法和边界见 references/rich-content.md（属利用站点不过滤 HTML 的缺陷，只限自己的文档）。给月报做带旁白的自播放 ppsx 时按 references/narrated-ppt.md 走。触发词：VPEg、viwiki、172.16.1.34、月报、月度总结、组会总结、回复评价、把总结发到 wiki、wiki 上我的12月总结、用某某的账号、带录音的月报、wiki 里放交互图/3D/公式/GenUI。只要提到在这套内网 wiki 上读、写、回复月报，或要切换账号操作，就用这个技能，哪怕没说「wiki」两个字。若用户说的是 192.168.1.3/ginn/ 那套 PHP 月报系统，那走 ipe-monthly-summary，不是这里。
+description: 内网 VPEg WiKi（http://172.16.1.34）的月报读写：查板块与文档、读某人的总结和附件正文、写评价或回复导师同学、把 Markdown 月报新建/更新到当月板块、上传 pptx/ppsx 附件和正文插图；支持多账号，默认操作配置里的默认账号，需要时用 --as 切到别人（读、写、改、查都能）。正文还能嵌交互内容：ECharts 图表、GIF 动图、GLB 3D 模型、LaTeX 公式、GenUI 组件、调内网 agent（references/rich-content.md，属利用站点不过滤 HTML 的缺陷，只限自己的文档）；也能自己部署 agent、接大模型做意图解析，把 wiki 当交互前端（references/agent-and-llm.md）。给月报做带旁白的自播放 ppsx 时按 references/narrated-ppt.md 走。触发词：VPEg、viwiki、172.16.1.34、月报、月度总结、组会总结、回复评价、把总结发到 wiki、wiki 上我的12月总结、用某某的账号、带录音的月报、wiki 里放交互图/3D/公式/GenUI、wiki 接 agent、部署 agent、调大模型。只要提到在这套内网 wiki 上读、写、回复月报，或要切换账号操作，就用这个技能，哪怕没说「wiki」两个字。若用户说的是 192.168.1.3/ginn/ 那套 PHP 月报系统，那走 ipe-monthly-summary，不是这里。
 ---
 
 # VPEg WiKi 月报
@@ -116,6 +116,8 @@ python scripts/vpeg.py --as lisi show X   # 以 lisi 的身份读
 
 验证不能只看 HTTP 200：用无头浏览器带登录 cookie 打开 `/wiki/<slug>`，断言 `window.__*Ready`、元素数量，点一次交互，确认控制台无报错（脚本样例见 references/rich-content.md）。
 
+想把「活的后端」接进来——自己部署一个 HTTP agent、让它调用大模型做意图解析、再把结构化结果渲染成组件——部署方式、CORS、常驻、模型选型和排错见 [references/agent-and-llm.md](references/agent-and-llm.md)。要点：规则优先、模型兜底、`meta.intent_source` 标出来源；key 只放 agent 的 `.env`，页面和仓库里都不能有。
+
 ## 带旁白的 ppsx
 
 月报常要「双击就能自己讲完」的稿子。生成规则走 `ppt-narration-tts` 技能（备注→口播稿→edge-tts 合成→嵌音频+计时→真实放映验证），本技能只管最后上传和放映核验。接到 wiki 上的四条规矩、默认音色参数、三个必踩的坑见 [references/narrated-ppt.md](references/narrated-ppt.md)。
@@ -159,6 +161,8 @@ python scripts/vpeg.py comment <slug> -m "回复内容" --parent 718
 - MathJax 必须 `await MathJax.startup.promise` 之后再 `typesetPromise`，否则报 `typesetPromise is not a function`
 - 长正文（几万字符 + 大段 HTML）在 Vditor 里打开很卡；改内容走 `update` 接口，别让用户手改
 - 空间文档的 `public` 不是全站公开：页面标签写的是「关注了你的人可以打开」；匿名和未关注的人仍是 403。要全站可读，得放进板块（板块文档匿名可读）
+- 板块文档学生账号删不掉：`POST /wiki/<slug>/delete` 回 403，编辑页也没有删除按钮；改标题也不会改 slug，想换 URL 只能请管理员删掉重建
+- agent 进程跟着终端/DSH 会话一起退出，页面会变成「调用失败」；要长期可用，用计划任务或 NSSM 服务（见 references/agent-and-llm.md）
 - 无头浏览器截图前先停 `requestAnimationFrame`（`page.evaluate("window.requestAnimationFrame = function(){ return 0; }")`），否则 `screenshot` 会等动画超时
 - Windows 控制台默认 GBK，中文会乱码：先 `chcp 65001`，并设 `PYTHONIOENCODING=utf-8`
 - 用系统 `python` 起不来时（Store 别名会 exit 9009），用 DSH 自带解释器跑脚本

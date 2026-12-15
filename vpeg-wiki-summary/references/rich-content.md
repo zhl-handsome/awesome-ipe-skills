@@ -203,6 +203,8 @@ if (json.status !== 'success') throw new Error(json.error.message);
 - 可信度：agent 返回的是知识库内容，渲染时一律 `textContent`，不要拼 `innerHTML`。
 - 想让它「模型决定组件」：agent 一般已经提供 `/agent/tools`（OpenAI function calling schema），让模型先输出工具调用，页面再打 `/agent/tool` 取数据。
 
+部署、常驻、CORS、模型选型和故障排查的完整版见 [agent-and-llm.md](agent-and-llm.md)。
+
 ### 让 agent 听懂自由问法
 
 只靠关键词规则时，换个说法就答不上来。可以在 agent 侧加一层**大模型意图解析**：明确问法仍走规则（快、确定），规则解析不了再调 OpenAI 兼容接口，让它输出 `{"action": ..., "query": ...}`；调用失败或超时自动退回规则，最后兜底把整句当关键词搜索。配置全在 agent 的 `.env`（该文件应在 `.gitignore` 里）：
