@@ -15,6 +15,7 @@
       "strict": false,
       "skills": [
         "./ipe-monthly-summary",
+        "./vpeg-wiki-summary",
         "./ppt-narration-tts",
         "./demms-report"
       ]

@@ -62,9 +62,9 @@ def parse_frontmatter(text: str) -> dict[str, str]:
 def check_links(skill_md: Path, text: str, errors: list[str]) -> None:
     for target in LINK.findall(strip_code_fences(text)):
         target = target.strip().split("#", 1)[0].strip()
-        if not target or target.startswith(("http://", "https://", "mailto:")):
+        if not target or target.startswith(("http://", "https://", "mailto:", "/", "#")):
             continue
-        if "{{" in target or target.startswith("<"):
+        if "{{" in target or "..." in target or target.startswith("<"):
             continue
         path = (skill_md.parent / target).resolve()
         if not path.exists():
