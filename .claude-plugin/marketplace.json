@@ -1,0 +1,21 @@
+{
+  "name": "awesome-ipe-skills",
+  "owner": {
+    "name": "zhl-handsome"
+  },
+  "metadata": {
+    "description": "Reusable agent skills for IPE workflows",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "ipe-skills",
+      "description": "Agent skills for IPE daily work: internal monthly-summary publishing, report writing, simulation post-processing",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./ipe-monthly-summary"
+      ]
+    }
+  ]
+}
