@@ -24,6 +24,7 @@ description: 内网 VPEg WiKi（http://172.16.1.34）的月报读写：查板块
 | 写：发评价 / 回复 / 新建 / 传附件 / 插图 | `comment`、`new`、`upload`、`upload-image` |
 | 写：传 js/glb 这类正文资产（按 PNG 存） | `rich-upload`（见 references/rich-content.md） |
 | 改：改正文、删自己的评价、删附件 | `update`、`delete-comment`、`delete-attachment` |
+| 改：空间文档可见性 | `space-visibility <doc> --visibility private\|guests\|public` |
 
 ## 登录
 
@@ -157,6 +158,7 @@ python scripts/vpeg.py comment <slug> -m "回复内容" --parent 718
 - 原始 HTML 不过滤会让 `<script>` 执行（站点没有 CSP），这是缺陷不是能力；只在自有文档用，别碰别人的页面
 - MathJax 必须 `await MathJax.startup.promise` 之后再 `typesetPromise`，否则报 `typesetPromise is not a function`
 - 长正文（几万字符 + 大段 HTML）在 Vditor 里打开很卡；改内容走 `update` 接口，别让用户手改
+- 空间文档的 `public` 不是全站公开：页面标签写的是「关注了你的人可以打开」；匿名和未关注的人仍是 403。要全站可读，得放进板块（板块文档匿名可读）
 - 无头浏览器截图前先停 `requestAnimationFrame`（`page.evaluate("window.requestAnimationFrame = function(){ return 0; }")`），否则 `screenshot` 会等动画超时
 - Windows 控制台默认 GBK，中文会乱码：先 `chcp 65001`，并设 `PYTHONIOENCODING=utf-8`
 - 用系统 `python` 起不来时（Store 别名会 exit 9009），用 DSH 自带解释器跑脚本

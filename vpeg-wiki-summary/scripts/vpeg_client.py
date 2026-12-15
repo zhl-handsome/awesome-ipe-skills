@@ -509,6 +509,26 @@ class Vpeg:
         if status >= 400:
             raise VpegError(f"删除失败：HTTP {status}")
 
+    def space_set_visibility(self, slug: str, visibility: str = "public",
+                             guests: list[int] | None = None) -> None:
+        """改「我的空间」文档的访问权限：private / guests / public。
+
+        编辑页是一个整体表单（title + content + visibility + guests[]），
+        所以这里先取回正文再整篇提交，避免把内容冲掉。
+        """
+        if visibility not in ("private", "guests", "public"):
+            raise VpegError(f"visibility 只能是 private / guests / public：{visibility}")
+        content = self.source(slug)
+        title = self.doc(slug).get("title") or ""
+        pairs = [("title", title), ("content", content), ("visibility", visibility)]
+        pairs += [("guests", str(g)) for g in (guests or [])]
+        body = urllib.parse.urlencode(pairs).encode("utf-8")
+        status, _, _ = self._open(
+            self.wiki + "/space/" + urllib.parse.quote(slug, safe="") + "/edit",
+            body, {"Content-Type": "application/x-www-form-urlencoded"})
+        if status >= 400:
+            raise VpegError(f"改权限失败：HTTP {status}")
+
     @staticmethod
     def _slug_from(url: str) -> str:
         match = re.search(r"/wiki/([^/?#]+)$", url or "")

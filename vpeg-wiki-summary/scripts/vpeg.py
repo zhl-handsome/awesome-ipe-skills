@@ -30,6 +30,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 
 from vpeg_client import Vpeg, VpegError, load_profiles, session_file
 
@@ -280,6 +281,25 @@ def cmd_delete_attachment(client: Vpeg, args) -> int:
     return 0
 
 
+def cmd_space_visibility(client: Vpeg, args) -> int:
+    """改「我的空间」文档的可见性：private / guests / public。"""
+    client.login()
+    slug = resolve_slug(client, args.doc)
+    if args.visibility == "guests" and not args.guest:
+        raise VpegError("guests 模式需要至少一个 --guest <用户id>")
+    if args.dry_run:
+        print(f"[dry-run] 将把 /space/{slug} 设为 {args.visibility}"
+              + (f"，访客 {args.guest}" if args.guest else ""))
+        return 0
+    client.space_set_visibility(slug, args.visibility, args.guest)
+    page = client.text("/space/" + urllib.parse.quote(slug, safe="") + "/edit")
+    tag = re.search(r'<input[^>]*id="vis-' + args.visibility + r'"[^>]*>', page)
+    if not tag or "checked" not in tag.group(0):
+        raise VpegError(f"提交后回读没看到 vis-{args.visibility} 被选中")
+    print(f"已设为 {args.visibility}：/space/{slug}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="vpeg", description="VPEg WiKi 月报站命令行")
     parser.add_argument("--as", dest="profile", metavar="账号",
@@ -338,6 +358,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(func=cmd_upload)
+
+    p = sub.add_parser("space-visibility",
+                       help="改空间文档可见性：private / guests / public")
+    p.add_argument("doc")
+    p.add_argument("--visibility", required=True,
+                   choices=["private", "guests", "public"])
+    p.add_argument("--guest", action="append", type=int, default=[],
+                   help="guests 模式下勾选的用户 id，可重复")
+    p.add_argument("--dry-run", action="store_true")
+    p.set_defaults(func=cmd_space_visibility)
 
     p = sub.add_parser("upload-image", help="传正文插图，打印可用在 Markdown 里的 URL")
     p.add_argument("file")
