@@ -203,6 +203,21 @@ if (json.status !== 'success') throw new Error(json.error.message);
 - 可信度：agent 返回的是知识库内容，渲染时一律 `textContent`，不要拼 `innerHTML`。
 - 想让它「模型决定组件」：agent 一般已经提供 `/agent/tools`（OpenAI function calling schema），让模型先输出工具调用，页面再打 `/agent/tool` 取数据。
 
+### 让 agent 听懂自由问法
+
+只靠关键词规则时，换个说法就答不上来。可以在 agent 侧加一层**大模型意图解析**：明确问法仍走规则（快、确定），规则解析不了再调 OpenAI 兼容接口，让它输出 `{"action": ..., "query": ...}`；调用失败或超时自动退回规则，最后兜底把整句当关键词搜索。配置全在 agent 的 `.env`（该文件应在 `.gitignore` 里）：
+
+```bash
+DEMMS_LLM_BASE=http://<gateway>:3000/v1
+DEMMS_LLM_MODEL=<instruct 模型名>
+DEMMS_LLM_API_KEY=...
+DEMMS_LLM_TIMEOUT=15
+```
+
+- 返回的 `meta.intent_source` 会标 `rule` / `llm` / `fallback`，页面显示在状态行，排查时能看出是谁解析的。
+- **别用带思维链的模型做意图解析**：`content` 可能是 null、正文全在 `reasoning` 字段里，`max_tokens` 还会被推理吃光。选 instruct 模型，并要求 `response_format: {"type":"json_object"}`。
+- key 只放 agent 的 `.env`；不要写进 wiki 页面、不要提交进仓库。
+
 ## 验证：必须用真浏览器
 
 HTTP 200 说明不了脚本跑没跑起来。带登录 cookie 开无头浏览器，断言三件事：就绪标志、元素数量、控制台无报错。
