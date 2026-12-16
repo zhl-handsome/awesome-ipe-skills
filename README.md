@@ -1,4 +1,4 @@
-﻿<h1 align="center">Awesome IPE Skills</h1>
+<h1 align="center">Awesome IPE Skills</h1>
 
 <p align="center">
   <a href="https://awesome.re"><img src="https://awesome.re/badge.svg" alt="Awesome" /></a>
@@ -43,6 +43,10 @@ Agent Skills 是可复用的指令包：一个文件夹，里面一份 `SKILL.md
 ### 科研与仿真
 
 - [demms-report](demms-report/SKILL.md) — DEMMS（含 CFD-DEM 耦合）算例结果分析报告：报告骨架、指标口径、图表编号、格式路由与脚本落位；同一份内容可出 Word / PPT / HTML / PDF / Markdown，并附离线 HTML 算例库与运动验证模板。
+
+### 部署与运维
+
+- [agent-workbench-deploy](agent-workbench-deploy/SKILL.md) — 把一个"单页 Web + FastAPI"科研工作台从零生成、离线部署到无外网无 root 的 Linux 节点、再嵌进内网 wiki 板块：跨平台 wheel 仓、`venv --system-site-packages` 复用 anaconda、`ctl.sh` + `crontab @reboot` + 5 分钟保活、iframe 发布与无头浏览器验收。
 
 更多仿真方向（参数检查、批量后处理）欢迎 PR。
 
@@ -163,4 +167,3 @@ python tools/validate_skills.py
 ## 许可
 
 [MIT](LICENSE)
-
