@@ -3,7 +3,7 @@
 
     python pack_skill.py demms-report
     python pack_skill.py demms-report math-typesetting
-    python pack_skill.py demms-report --out <输出目录>
+    python pack_skill.py demms-report --out D:/somewhere
 
 规则见各技能 SKILL.md 的「打包与分发」一节。
 """
@@ -20,10 +20,9 @@ def _default_out():
     env = os.environ.get("KIT_OUT")
     if env:
         return env
-    if os.name == "nt":
-        d = os.path.join(os.environ.get("USERPROFILE", os.path.expanduser("~")), "Desktop")
-    else:
-        d = os.path.join(os.path.expanduser("~"), "Desktop")
+    if os.name == "nt" and os.path.isdir(r"D:\Users\zhl\Desktop"):
+        return r"D:\Users\zhl\Desktop"
+    d = os.path.join(os.path.expanduser("~"), "Desktop")
     return d if os.path.isdir(d) else os.path.expanduser("~")
 
 
@@ -96,22 +95,18 @@ def pack(name, out_dir):
 
     total = sum(os.path.getsize(f) for f in files)
     stamp = __import__("datetime").date.today().strftime("%Y%m%d")
-    vp = os.path.join(skill_dir, "VERSION")
-    ver = io.open(vp, encoding="utf-8", errors="replace").read().strip() if os.path.isfile(vp) else ""
     zip_path = os.path.join(out_dir, "%s-%s.zip" % (name, stamp))
 
     lines = [
         "# MANIFEST  %s" % name,
         "# packed: %s" % stamp,
-        "# version: %s" % (ver or "-"),
         "# files: %d   bytes: %d" % (len(files), total),
-        "# 安装: 解压到 ~/.codex/skills/（或 ~/.claude/skills/）下，确认目录名与 SKILL.md 的 name 一致",
+        "# 安装: 解压到 ~/.codex/skills/ 下，确认目录名与 SKILL.md 的 name 一致",
         "",
     ]
     for f in files:
         r = os.path.relpath(f, skill_dir).replace(os.sep, "/")
         lines.append("%s  %10d  %s" % (sha256(f), os.path.getsize(f), r))
-    lines.append("# 技能: %s  版本: %s  打包日期: %s" % (name, ver or "-", stamp))
     manifest = "\n".join(lines) + "\n"
 
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as z:

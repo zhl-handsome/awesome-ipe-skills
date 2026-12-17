@@ -43,6 +43,15 @@ Agent Skills 是可复用的指令包：一个文件夹，里面一份 `SKILL.md
 ### 科研与仿真
 
 - [demms-report](demms-report/SKILL.md) — DEMMS（含 CFD-DEM 耦合）算例结果分析报告：报告骨架、指标口径、图表编号、格式路由与脚本落位；同一份内容可出 Word / PPT / HTML / PDF / Markdown，并附离线 HTML 算例库与运动验证模板。
+- [figure-cej](figure-cej/SKILL.md) — 科研图样式（CEJ / Powder Technology 风格）：配色、字体、轴标签、多面板排版，配 `references/` 风格清单。
+- [cej-graphical-abstract](cej-graphical-abstract/SKILL.md) — 图形摘要 / TOC 图 / 封面图：1328×531 px、缩略图可读、只讲一个核心结论。
+- [render-pyvista](render-pyvista/SKILL.md) — DEM/DEMMS 颗粒结果 → MP4/GIF：固定量化相机、速度矢量 glyph、轨迹线。
+- [render-visrtx](render-visrtx/SKILL.md) — 光追高质量出图：ParaView 5.13 自带 VisRTX（OptiX）后端，透明底 + 厚球体 + 降噪。
+- [chart-echarts](chart-echarts/SKILL.md) — 把时序/对比/占比数据转成 ECharts 配置，学术风格。
+- [math-typesetting](math-typesetting/SKILL.md) — 公式与科学技术排版规范（强制）：符号、单位、正斜体、OMML/LaTeX 原生公式、渲染验收。
+- [deck-demms](deck-demms/SKILL.md) — DEMMS 12 页 PPT 模板（封面/PART/云图/方程/对比/案例），母版样式与 OMML 公式。
+- [docx-cn](docx-cn/SKILL.md) — 中文 Word 长文档规范：中西文字体、三线表、OMML、SEQ/REF 交叉引用、全角半角。
+- [ppt-master](ppt-master/SKILL.md) — PPTX 生成/重建/美化：Brand/Style/Layout/Deck 工作区、模板填充、母版与版式复用。
 
 ### 部署与运维
 

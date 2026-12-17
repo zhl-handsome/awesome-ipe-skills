@@ -1,0 +1,7 @@
+pyvista>=0.44
+numpy>=1.24
+PyYAML>=6.0
+
+# System dependency (must be on PATH):
+#   ffmpeg  - used to encode MP4 (H.264) and GIF
+# Optional (tests only): scipy, pillow

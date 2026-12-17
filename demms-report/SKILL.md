@@ -116,16 +116,16 @@ description: DEMMS 仿真结果分析报告（内容层）。把 DEMMS（含 CFD
 4. `scripts/` 里被 SKILL.md 提到的脚本都在
 5. 解压后不出现悬空引用（指向本机路径或其他技能的文件）
 
-**输出**：`~/Desktop/<技能名>-<YYYYMMDD>.zip`（Windows 下为当前用户桌面）
+**输出**：`D:\Users\zhl\Desktop\<技能名>-<YYYYMMDD>.zip`
 
 一条命令完成收集、MANIFEST、校验：
 
 ```bash
-python scripts/pack_skill.py demms-report
-python scripts/pack_skill.py demms-report math-typesetting
+python C:/Users/zhl/.codex/skills/demms-report/scripts/pack_skill.py demms-report
+python C:/Users/zhl/.codex/skills/demms-report/scripts/pack_skill.py demms-report math-typesetting
 
 # 连同配套格式技能打成一个套装包（unzip 后 8 个目录）
-python scripts/bundle_skill_kit.py
+python C:/Users/zhl/.codex/skills/demms-report/scripts/bundle_skill_kit.py
 ```
 
 ## 选型：什么时候用 SVG / VTK / Plotly / Word / PPT
@@ -141,7 +141,7 @@ python scripts/bundle_skill_kit.py
 
 ## 按模型的图清单
 写某一类物理模型（热辐射、烧结、破碎、静电、传热）的报告时，先读
-references/figure-checklist-by-model.md：那里按「必画 / 验证 / 机理示意 / 按模型追加 / 性能」给出清单，
+eferences/figure-checklist-by-model.md\：那里按「必画 / 验证 / 机理示意 / 按模型追加 / 性能」给出清单，
 并标明每张图的色带与 clim 要求。
 
 ## 跨平台（Windows / Linux / WSL）
@@ -150,8 +150,8 @@ references/figure-checklist-by-model.md：那里按「必画 / 验证 / 机理�
 
 | 项 | Windows | Linux / WSL |
 |---|---|---|
-| 打包输出目录 | `%USERPROFILE%\Desktop`（脚本自动定位用户桌面） | `~/Desktop`（不存在则 `~`），可用 `KIT_OUT` 覆盖 |
-| pandoc | 已装于 PATH 或 `%PANDOC%` | 走 `shutil.which("pandoc")`，需 `apt install pandoc` |
+| 打包输出目录 | `D:\Users\zhl\Desktop` | `~/Desktop`（不存在则 `~`），可用 `KIT_OUT` 覆盖 |
+| pandoc | 已装 `...\pandoc.exe` | 走 `shutil.which("pandoc")`，需 `apt install pandoc` |
 | 中文 PDF | 默认 `Microsoft YaHei` | 自动挑 `Noto Sans CJK SC`（需 `fonts-noto-cjk`） |
 | 控制台编码 | GBK，脚本内已 reconfigure 为 utf-8 | 原生 UTF-8 |
 

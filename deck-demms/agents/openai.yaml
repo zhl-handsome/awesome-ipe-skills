@@ -1,0 +1,7 @@
+interface:
+  display_name: "DEMMS PPT"
+  short_description: "Create presentations with the DEMMS PPT template"
+  icon_large: "./assets/preview.png"
+  default_prompt: "Use $deck-demms to create a presentation with this template."
+policy:
+  allow_implicit_invocation: true

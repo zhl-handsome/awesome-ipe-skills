@@ -2,7 +2,7 @@
 """把 demms-report 及其配套技能打成一个包（一个 zip，多技能目录）。
 
     python bundle_skill_kit.py                # 打默认套装，输出到桌面
-    python bundle_skill_kit.py --out <输出目录>   # 指定输出目录
+    python bundle_skill_kit.py --out D:/x     # 指定输出目录
 """
 import argparse
 import datetime
@@ -18,10 +18,9 @@ def _default_out():
     env = os.environ.get("KIT_OUT")
     if env:
         return env
-    if os.name == "nt":
-        d = os.path.join(os.environ.get("USERPROFILE", os.path.expanduser("~")), "Desktop")
-    else:
-        d = os.path.join(os.path.expanduser("~"), "Desktop")
+    if os.name == "nt" and os.path.isdir(r"D:\Users\zhl\Desktop"):
+        return r"D:\Users\zhl\Desktop"
+    d = os.path.join(os.path.expanduser("~"), "Desktop")
     return d if os.path.isdir(d) else os.path.expanduser("~")
 
 

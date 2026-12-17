@@ -1,0 +1,78 @@
+# pyvista-dem-render 示例配置
+# 用法: python render_dem.py --config examples/render_config.yaml
+
+particles:
+  pattern: "output-gpu-serial/particle-*.vtk"   # 目录 / glob / 单文件均可
+  # timestep_regex: "(?P<ts>\\d+)"              # 无法识别时间步时自定义提取规则
+  radius_array: auto                             # auto | <数组名>
+  radius_scale: 1.0                              # 显示直径 = 2 * radius * radius_scale
+  render_mode: gaussian                          # gaussian(默认, 快) | sphere(高质量, 慢)
+  stride: 1                                      # 粒子抽样(仅预览用, 正式动画=1)
+
+walls:
+  - pattern: "output-gpu-serial/wall_box.stl"          # 静态壁面(单文件)
+    dynamic: false
+    color: "#c8cdd2"
+    opacity: 0.5
+  - pattern: "output-gpu-serial/wall_moving_*.stl"     # 动态壁面(与粒子同步)
+    dynamic: true
+    sync: hold_last                              # exact | nearest | hold_last
+    color: "#c8cdd2"
+    opacity: 0.5
+
+scalar:
+  array: velocity                                # auto -> 速度模长; 也可 force/temperature 等
+  mode: magnitude                                # magnitude | component | direct
+  cmap: jet                                      # 默认始终 jet
+  unit: m/s                                      # 显示在 colorbar 标题
+  clim:
+    mode: percentile                             # percentile(默认) | global | manual
+    # min: 0
+    # max: 5
+    # low: 1                                     # percentile 模式
+    # high: 99
+
+camera:
+  view: "+x"        # +x -x +y -y +z -z isometric
+  projection: parallel   # parallel(默认) | perspective
+  zoom: 1.0
+  # ---- 运镜(演示模式) ----
+  mode: fixed       # fixed | orbit | pan | dolly | follow | keyframes
+  # preset: cinematic      # scientific | turntable | scientific_intro | cinematic
+  # axis: z
+  # angle_start: 0
+  # angle_end: 360
+  # interpolation: smoothstep   # linear | smoothstep | smootherstep | catmull_rom
+  # follow:
+  #   type: particle_id
+  #   id: 123
+  #   offset: [5, -3, 2]
+  # keyframes:
+  #   - progress: 0.0
+  #     position: [10, 0, 3]
+  #     focal_point: [0, 0, 0]
+  #   - progress: 1.0
+  #     position: [0, 10, 3]
+  #     focal_point: [0, 0, 0]
+
+render:
+  background: white      # white | black | transparent
+  resolution: [1920, 1080]
+  fps: 30
+  frame_stride: 1
+  # start_frame: 0
+  # end_frame: 20
+  show_axes: false
+  show_time: false
+  # dt: 0.001            # 物理时间步, 用于显示 t = xxx s
+  # clip_bounds: [-1, 1, -1, 1, -1, 1]
+
+output:
+  dir: render
+  name: animation
+  mp4: true
+  gif: true
+  gif_width: 1280
+  gif_fps: 15
+  presentation: false        # true 时额外输出 presentation 运镜版本
+  # presentation_preset: scientific_intro

@@ -10,14 +10,23 @@
   "plugins": [
     {
       "name": "ipe-skills",
-      "description": "Agent skills for IPE daily work: internal monthly-summary publishing, report writing, simulation post-processing",
+      "description": "Agent skills for IPE daily work: internal monthly-summary publishing, DEMMS/CFD-DEM analysis and rendering (incl. VisRTX ray tracing), scientific figures, Word/PPT authoring",
       "source": "./",
       "strict": false,
       "skills": [
         "./ipe-monthly-summary",
         "./vpeg-wiki-summary",
         "./ppt-narration-tts",
-        "./demms-report"
+        "./demms-report",
+        "./figure-cej",
+        "./cej-graphical-abstract",
+        "./chart-echarts",
+        "./render-pyvista",
+        "./render-visrtx",
+        "./deck-demms",
+        "./math-typesetting",
+        "./docx-cn",
+        "./ppt-master"
       ]
     }
   ]

@@ -13,6 +13,10 @@ import shutil
 import subprocess
 import sys
 
+PANDOC_CANDIDATES = [
+    r"D:\Users\zhl\AppData\Local\Programs\pandoc\pandoc-3.14\pandoc.exe",
+    "pandoc",
+]
 
 
 def _default_cjk_font():
@@ -31,10 +35,14 @@ def _default_cjk_font():
 
 
 def find_pandoc():
-    env = os.environ.get("PANDOC")
-    if env and os.path.isfile(env):
-        return env
-    return shutil.which("pandoc")
+    for c in PANDOC_CANDIDATES:
+        if c == "pandoc":
+            p = shutil.which("pandoc")
+            if p:
+                return p
+        elif os.path.isfile(c):
+            return c
+    return None
 
 
 def main():
