@@ -89,6 +89,25 @@ description: DEMMS 仿真结果分析报告（内容层）。把 DEMMS（含 CFD
 - [ ] 目标机器上实际打开过生成文件
 - [ ] 中间件已清理，脚本已收进 `tool/`
 
+## 离线 HTML 算例页 / 交互结果（本机实践）
+
+交付给用户看时：`report/examples/<case>/index.html` 单文件（图片 base64 内嵌，双击离线可看），
+按七章骨架压缩版 —— 1 算例配置表 → 2 结果可视化（VisRTX 动画 gif + 末帧 + 时程）→ 3 定量表 → 6 结论。
+
+**交互式末帧**用 three.js 单文件 HTML（`render-visrtx/viewer/make_viewer.py`）：
+
+- **`InstancedMesh` + `SphereGeometry`**，全量颗粒、每颗粒真实 radius、`setColorAt` 速度 turbo 着色；
+  不要用"合并几何 + 抽稀"的 GLB（丢密度、体积大）；
+- 数据紧凑：`Float32Array` → base64 内嵌（pos/rad/speed），10000 颗 ≈ 4 MB；
+- 壁面 STL 取原始字节 base64，手写 binary/ASCII 解析（classic three.js 无 `STLLoader`）；
+- `OrbitControls` 阻尼/自动旋转/重置，白底 + HemisphereLight + 两盏方向光；
+- 生成后**必须无头浏览器截图**（Playwright）并把截图给用户看，再交付。
+
+**定量图只画真数据**：`summary.csv` 不能拿"末帧 + 首帧占位 0"充当时程——
+要么回传全量帧真算时程（N、平均速度、总动能），要么在页面写"末帧指标"而不是画曲线。
+
+**三维渲染**见 `references/render-pitfalls.md`（色标烘焙、相机设两次、斜视投影、Xvfb 屏幕限制等 6 个硬坑）。
+
 ## 打包与分发
 
 用户说"打包""发给别人""放桌面"时，本技能必须**自包含**——对方解压即用，不依赖我这边的其他技能。
@@ -162,4 +181,3 @@ sudo apt install pandoc fonts-noto-cjk ffmpeg
 python3 -c "import docx, pptx, matplotlib, PIL, numpy; print('py-ok')"
 which pandoc xelatex ffmpeg; fc-list :lang=zh | head -3
 ```
-

@@ -125,6 +125,42 @@ python .../render_visrtx.py --case <case> --flow static-flow.vtk \
 
 - `visrtx_dem_render/render_visrtx.py` — 渲染器 + 基准
 - `visrtx_dem_render/README.md` — ANARI 调用细节、枚举表、性能复现
+- `visrtx_dem_render/paraview/render_visrtx_pv.py` — **ParaView 5.13 + 内置 VisRTX**（pvpython）
+  批量出图：粒子 Glyph 球 + 壁面 STL + 白底透明 + 自适应平行投影构图
+- `visrtx_dem_render/paraview/compose_visrtx.py` — VisRTX 透明底 PNG 合成 白底 + matplotlib 色标
+- `viewer/make_viewer_data.py` — 末帧 VTK → 交互查看器数据（base64 浮点数组 + STL 字节）
+- `viewer/make_viewer.py` — 数据 → **单文件 three.js `InstancedMesh` 交互查看器**（全量颗粒 + 真实半径）
+
+## 两条路线（按环境选）
+
+| 路线 | 何时用 | 入口 |
+|---|---|---|
+| **ANARI C API 直调 VisRTX** | 有 `anari_library_visrtx` / 需要百万颗粒原生球、自己控相机 | `visrtx_dem_render/render_visrtx.py` |
+| **ParaView 5.13 内置 VisRTX** | 只有官方 ParaView 包、要批量出如图/壁面混合/带色标 | `visrtx_dem_render/paraview/render_visrtx_pv.py` |
+
+**本机（无 ANARI 时的实测路线）**：
+
+- ParaView 官方 MPI 包里自带 `libVisRTX.so.0.1.6` + `liboptix.so.6`，**不用装 SDK**；
+- 启动 pvpython 会打印 `VisRTX 0.1.6, using devices: 0: Tesla V100-...` 即认可用；
+- **必须 `DISPLAY=:2`（Xvfb 2560×1440）**：否则 `bad X server connection`，且截图被真实 X 屏
+  限制在 1024×699。`sudo apt install xvfb` 后 `Xvfb :2 -screen 0 2560x1440x24 -nolisten tcp &`；
+- **相机要设两次**：`Render(view)` 会把 `CameraParallelScale` 按包围盒重置（实测 0.17 → 0.543）。
+  顺序：设光追质量 → Render → 再设相机/scale → Render；
+- 平行投影取景按**合并包围盒（粒子 + 壁面 STL）**的 8 角点投到相机 right/up，
+  `scale = max(half_h, half_w/aspect) / 0.88`；
+- 画质：`Denoise=1`（关键）+ `SamplesPerPixel` 32–64 + `UseAmbientOcclusion=1`；
+- 壁面：`STLReader` + `Show`，`Opacity=0.22`、`DiffuseColor=[0.62,0.65,0.70]`；
+- 色标：**不要用 VTK scalar bar**（5.13 属性名全变，`Width/Position2` 直接抛异常），
+  改透明底出图 + matplotlib 烘焙，见 `demms-report/references/render-pitfalls.md`。
+
+### 交互式末帧查看器（three.js）
+
+参考 DEMMS 控制台（`http://172.16.1.174:8095/`）：**`InstancedMesh` + `SphereGeometry`**，
+全量颗粒、每颗粒真实半径、`setColorAt` 按速度 turbo 着色（不要合并成 GLB 抽稀）。
+数据用紧凑 `Float32Array` base64 内嵌，10000 颗 ≈ 4 MB；>12 万颗退化成 `THREE.Points`。
+壁面 STL 以 base64 内嵌，手写 binary/ASCII STL 解析（classic build 无 `STLLoader`）；
+`OrbitControls` 环绕/缩放/平移，白底 + `HemisphereLight` + 两盏方向光。
+详见 `references/paraview-and-viewer.md`。
 
 ## 数学公式（强制）
 

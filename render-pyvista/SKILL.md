@@ -138,6 +138,26 @@ SaveScreenshot(os.path.join(case, "fig", "frame_%04d.png" % step),
                view, ImageResolution=[1920, 1080])
 ```
 
+### ParaView + VisRTX 实测要点（本机 V100 / Ubuntu 24）
+
+- **ParaView 官方包里自带 VisRTX**（`lib/libVisRTX.so.0.1.6` + OptiX），不用另装 SDK；
+  pvpython 启动打印 `VisRTX 0.1.6, using devices: 0: Tesla V100-...` 即可用。
+- **无头要跑 `DISPLAY=:2`（Xvfb 2560×1440）**：否则报 `bad X server connection`，
+  且截图被真实 X 屏（1024×768）卡成 1024×699。
+- **`CameraParallelScale` 会被 `Render` 重置**（实测 0.17 → 0.543）；设完相机后要再 `Render` 一次才生效。
+- 平行投影取景按**合并包围盒（粒子 + 壁面 STL）**的 8 个角点投到相机 right/up 方向，
+  `scale = max(half_h, half_w/aspect)`；不要用渲染后像素占比反推（会被壁面/颗粒混合误导）。
+- 画质：`EnableRayTracing=1` + `BackEnd='VisRTX'` + `Denoise=1` + `SamplesPerPixel` 32–64
+  + `UseAmbientOcclusion=1`；低噪点靠降噪，不是只加 spp。
+- 壁面 STL：`STLReader` + `Show(..., Opacity=0.22)`；白色背景用
+  `SaveScreenshot(..., TransparentBackground=1)` 出透明底，再 PIL 合成白底。
+- 色标：VTK scalar bar 在 5.13 属性名变化大（`Width`/`Position2` 抛异常），**渲染后 matplotlib 烘焙**。
+- 交互式末帧：three.js **`InstancedMesh` + `SphereGeometry`**（全量颗粒 + 真实半径 + `setColorAt`），
+  数据用 Float32Array base64，不要合并 GLB 抽稀。
+
+可复用脚本见 `render-visrtx` 技能：`visrtx_dem_render/paraview/render_visrtx_pv.py`、
+`compose_visrtx.py`，以及 `viewer/make_viewer*.py`。
+
 ## 标量着色：固定彩虹色带
 
 标量场（速度、温度、受力、磨损）的色带与 `figure-cej` **同一套规则**：
