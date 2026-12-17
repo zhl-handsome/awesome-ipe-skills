@@ -118,6 +118,8 @@ python scripts/vpeg.py --as lisi show X   # 以 lisi 的身份读
 
 想把「活的后端」接进来——自己部署一个 HTTP agent、让它调用大模型做意图解析、再把结构化结果渲染成组件——部署方式、CORS、常驻、模型选型和排错见 [references/agent-and-llm.md](references/agent-and-llm.md)。要点：规则优先、模型兜底、`meta.intent_source` 标出来源；key 只放 agent 的 `.env`，页面和仓库里都不能有。
 
+页面本身还能当普通网页用：**iframe 嵌别的内网服务**（工作台整页收进来）、**WebAudio 合成音效**、**Canvas 画板 + 导出 PNG**、**Blob 下载 CSV/JSON**、**localStorage 记住偏好**——都不需要上传任何文件。能力清单、代码片段和验收方式见 [references/wiki-capabilities.md](references/wiki-capabilities.md)。注意 `navigator.clipboard` 在 http 下不可用（用 `execCommand` 兜底），Service Worker/通知需要 https。
+
 ## 带旁白的 ppsx
 
 月报常要「双击就能自己讲完」的稿子。生成规则走 `ppt-narration-tts` 技能（备注→口播稿→edge-tts 合成→嵌音频+计时→真实放映验证），本技能只管最后上传和放映核验。接到 wiki 上的四条规矩、默认音色参数、三个必踩的坑见 [references/narrated-ppt.md](references/narrated-ppt.md)。
@@ -163,6 +165,7 @@ python scripts/vpeg.py comment <slug> -m "回复内容" --parent 718
 - 空间文档的 `public` 不是全站公开：页面标签写的是「关注了你的人可以打开」；匿名和未关注的人仍是 403。要全站可读，得放进板块（板块文档匿名可读）
 - 板块文档学生账号删不掉：`POST /wiki/<slug>/delete` 回 403，编辑页也没有删除按钮；改标题也不会改 slug，想换 URL 只能请管理员删掉重建
 - agent 进程跟着终端/DSH 会话一起退出，页面会变成「调用失败」；要长期可用，用计划任务或 NSSM 服务（见 references/agent-and-llm.md）
+- 嵌内网服务前先看对方响应头：`X-Frame-Options` 或 CSP `frame-ancestors` 会直接挡住 iframe（156 的 8091/8092 没有这些头，所以能嵌）
 - 无头浏览器截图前先停 `requestAnimationFrame`（`page.evaluate("window.requestAnimationFrame = function(){ return 0; }")`），否则 `screenshot` 会等动画超时
 - Windows 控制台默认 GBK，中文会乱码：先 `chcp 65001`，并设 `PYTHONIOENCODING=utf-8`
 - 用系统 `python` 起不来时（Store 别名会 exit 9009），用 DSH 自带解释器跑脚本

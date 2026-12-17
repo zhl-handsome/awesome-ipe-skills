@@ -4,6 +4,8 @@
 
 先记住一个前提：这是**利用站点缺陷**，不是官方能力。站点哪天补上 HTML 消毒，下面整页都会失效。所以只在**自己的文档、自己的空间**里用。
 
+页面级能力（iframe 嵌内网服务、WebAudio、Canvas 画板、Blob 下载、localStorage）不依赖上传资产，见 [wiki-capabilities.md](wiki-capabilities.md)。
+
 ## 速查
 
 | 想放的东西 | 能不能 | 做法 | 主要代价 |

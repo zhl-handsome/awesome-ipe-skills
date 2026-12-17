@@ -73,6 +73,19 @@ if (json.status !== 'success') throw new Error(json.error?.message || '接口错
 - 渲染一律 `textContent`，不要拼 `innerHTML`；
 - 注意混合内容：https 页面调 http 接口会被浏览器直接拦掉，两边协议要一致。
 
+### 嵌入别人的工作台
+
+如果对方是一个完整的单页应用（不是只给 API），可以直接用 iframe 整页收进来，比在页面里重建界面省事：
+
+```html
+<iframe src="http://<service-host>:<port>/" loading="lazy"
+        style="width:100%;max-width:900px;height:620px;border:1px solid #dee2e6;border-radius:8px;"></iframe>
+```
+
+- 先 `curl -I` 看响应头：有 `X-Frame-Options` 或 CSP `frame-ancestors` 就嵌不了；
+- 会加载对方全部资源，重应用给 `loading="lazy"` 并提前说明首屏时间；
+- 两种方式可以并用：iframe 给人操作，`fetch` 只取几个关键数字渲染成 KPI 卡。
+
 ## 三、用大模型做意图解析
 
 规则优先，解析不了再问模型，模型也不行就兜底当关键词搜索：
